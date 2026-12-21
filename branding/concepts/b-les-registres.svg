@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">GestionStock — concept B, les registres sur étagère</title>
+  <g id="symbol">
+    <rect x="36" y="198" width="184" height="12" rx="6" fill="#1A6334"/>
+    <rect x="46" y="62" width="42" height="136" rx="7" fill="#258345"/>
+    <rect x="100" y="46" width="42" height="152" rx="7" fill="#258345"/>
+    <g transform="rotate(-15 180 198)">
+      <rect x="180" y="66" width="40" height="132" rx="7" fill="#C9A227"/>
+    </g>
+  </g>
+</svg>

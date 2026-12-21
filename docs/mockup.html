@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GestionStock — Maquette interactive</title>
+<style>
+  :root{
+    --primary:#2E7D32; --primary-dark:#1B5E20; --primary-light:#43A047; --primary-soft:#EAF4EB;
+    --secondary:#6D5DFC; --secondary-soft:#EDE9FF;
+    --bg:#F6F7FB; --surface:#FFFFFF; --card-border:#EEF0F6;
+    --text:#1A1D2E; --text-2:#3A3F55; --muted:#8E94A6; --light:#B0B6C8;
+    --border:#E8EAF1; --border-light:#F0F1F5;
+    --danger:#E53935; --danger-soft:#FDEDEC; --warning:#F57C00; --warning-soft:#FFF3E0;
+    --info:#1E88E5; --info-soft:#E3F2FD;
+    --shadow-card:0 6px 20px rgba(26,29,46,.06);
+    --shadow-soft:0 2px 8px rgba(26,29,46,.04);
+    --shadow-fab:0 6px 14px rgba(27,94,32,.28);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:#0F1117; color:var(--text); min-height:100vh;}
+  .page{max-width:1240px; margin:0 auto; padding:28px 20px 60px;}
+  .brand-row{display:flex; align-items:center; gap:14px; margin-bottom:6px}
+  .brand-logo{width:40px; height:40px; border-radius:12px; background:var(--primary); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:20px}
+  .brand-name{font-size:20px; font-weight:800; color:#fff; letter-spacing:.5px}
+  .brand-sub{font-size:13px; color:#8B91A6}
+  .layout{display:flex; gap:28px; margin-top:26px; flex-wrap:wrap; align-items:flex-start}
+  /* ---------- Sidebar ---------- */
+  .sidebar{flex:1 1 250px; min-width:240px; max-width:320px; background:#161A23; border:1px solid #232936; border-radius:18px; padding:18px; position:sticky; top:20px}
+  .sidebar h3{color:#fff; font-size:13px; text-transform:uppercase; letter-spacing:1px; margin-bottom:14px; font-weight:800}
+  .nav-item{display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; cursor:pointer; color:#C6CBD9; font-size:14px; font-weight:600; margin-bottom:4px; transition:.15s; width:100%; border:1px solid transparent; text-align:left; background:transparent}
+  .nav-item:hover{background:#1E2430}
+  .nav-item.active{background:var(--primary); color:#fff; border-color:var(--primary)}
+  .nav-item .g{width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex:none}
+  .nav-item:not(.active) .g{background:#232936}
+  .nav-item.active .g{background:rgba(255,255,255,.18)}
+  .nav-sep{height:1px; background:#232936; margin:12px 0}
+  .nav-hint{color:#8B91A6; font-size:12px; line-height:1.5; padding:10px 12px; background:#0E1120; border-radius:10px; margin-top:8px}
+  /* ---------- Stage / phone ---------- */
+  .stage{flex:0 0 auto; margin:0 auto}
+  .phone-scene{display:flex; flex-direction:column; align-items:center}
+  .phone{width:392px; height:838px; background:#0B0E13; border-radius:52px; padding:13px; box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 0 0 2px #2A2F3A; position:relative}
+  .phone .speaker{position:absolute; top:23px; left:50%; transform:translateX(-50%); width:96px; height:26px; background:#0B0E13; border-radius:14px; z-index:5; border:1px solid #22272F}
+  .frame{position:relative; width:100%; height:100%; background:var(--bg); border-radius:40px; overflow:hidden; display:flex; flex-direction:column}
+  .statusbar{height:44px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 24px; background:var(--surface); color:var(--text); font-weight:700; font-size:14px}
+  .statusbar .icons{display:flex; align-items:center; gap:6px}
+  .dot{width:16px; height:10px; border-radius:2px; border:1.5px solid var(--text); position:relative}
+  .dot:after{content:""; position:absolute; left:1.5px; top:1.5px; bottom:1.5px; width:70%; background:var(--text); border-radius:1px}
+  .wifi{width:16px; height:16px; border-radius:50%; border:1.5px solid var(--text); position:relative}
+  .wifi:before{content:""; position:absolute; width:8px; height:8px; border-radius:50%; border-left:1.5px solid var(--text); border-top:1.5px solid var(--text); transform:rotate(0deg); left:2px; top:2px}
+  .battery{width:22px; height:11px; border:1.5px solid var(--text); border-radius:3px; position:relative}
+  .battery:after{content:""; position:absolute; right:-4px; top:2px; width:3px; height:5px; background:var(--text); border-radius:0 2px 2px 0}
+  .battery:before{content:""; position:absolute; left:1.5px; top:1.5px; bottom:1.5px; width:65%; background:var(--text); border-radius:1px}
+  .appheader{height:56px; flex:none; display:flex; align-items:center; padding:0 16px; gap:10px; background:var(--surface); border-bottom:1px solid var(--card-border)}
+  .appheader .back{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; background:var(--bg); color:var(--text); border:none}
+  .appheader h1{flex:1; font-size:17px; font-weight:800; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .appheader .gear{width:38px; height:38px; border-radius:12px; background:var(--bg); display:flex; align-items:center; justify-content:center; cursor:pointer; border:none}
+  .appbody{flex:1; overflow:hidden; position:relative; display:flex; flex-direction:column}
+  .scroll{flex:1; overflow-y:auto; padding-bottom:24px}
+  .scroll::-webkit-scrollbar{width:0}
+  /* ---------- shared bits ---------- */
+  .pad{padding:16px}
+  .row{display:flex; gap:8px}
+  .card{background:var(--surface); border:1px solid var(--card-border); border-radius:16px; box-shadow:var(--shadow-soft)}
+  .pill{display:inline-flex; align-items:center; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800}
+  .b{font-weight:800}
+  /* ---------- Tabs (bottom) ---------- */
+  .tabbar{flex:none; display:flex; background:var(--surface); border-top:1px solid var(--card-border); padding:6px 6px 10px; gap:2px}
+  .tab{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:13px; cursor:pointer; color:var(--muted); font-size:9.5px; font-weight:700; border:none; background:transparent; position:relative}
+  .tab .tlabel{max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:9.5px}
+  .tab.active{background:var(--primary); color:#fff; box-shadow:var(--shadow-fab)}
+  .tab .badge{position:absolute; top:2px; right:8px; min-width:15px; height:15px; border-radius:8px; border:1.5px solid var(--surface); display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:900; color:#fff}
+  /* ---------- Login ---------- */
+  .login{padding:24px 16px 20px}
+  .logo{width:48px;height:48px;border-radius:14px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px;margin-bottom:16px}
+  .spaced{flex-direction:row;align-items:center;background:var(--primary-soft);border-radius:12px;padding:10px 16px;margin-top:16px}
+  .spaced .k{font-size:10px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.6px}
+  .spaced .v{font-size:13px;font-weight:700;color:var(--text)}
+  .feat{flex-direction:row;margin-top:12px}
+  .feat>div{flex:1;background:var(--surface);border:1px solid var(--card-border);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .feat .fi{width:34px;height:34px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--primary)}
+  .feat span{font-size:11px;font-weight:700;color:var(--text-2);text-align:center;line-height:1.3}
+  .btn{display:flex;align-items:center;justify-content:center;padding:14px 18px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;border:none;transition:.15s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--primary);color:#fff}
+  .btn.danger{background:var(--danger);color:#fff}
+  .btn.outline{background:var(--surface);color:var(--text);border:1.5px solid var(--border);font-weight:700}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:6px}
+  .field .box{height:46px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;display:flex;align-items:center;padding:0 14px;color:var(--light);font-size:14px}
+  .field .box.filled{color:var(--text)}
+  /* ---------- Dashboard ---------- */
+  .dash{padding:16px; display:flex; flex-direction:column; gap:8px}
+  .dcard{border-radius:16px; padding:20px; text-align:center; border:1px solid var(--card-border); box-shadow:var(--shadow-soft)}
+  .dcard .val{font-size:34px; font-weight:900; letter-spacing:-1px}
+  .dcard .lab{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-top:4px}
+  .dcard .sub{font-size:12px; color:var(--muted); margin-top:2px}
+  .alertbox{margin-top:8px; background:var(--surface); border:1px solid var(--card-border); border-radius:12px; padding:14px 16px}
+  .alertbox {font-size:13px; font-weight:700; color:var(--text)}
+  /* ---------- Stock ---------- */
+  .stats{display:flex; gap:8px; padding:16px 16px 8px}
+  .stat{flex:1; background:var(--surface); border-radius:16px; padding:14px 4px; text-align:center; border:1px solid var(--card-border); box-shadow:var(--shadow-soft)}
+  .stat.main{background:var(--primary); border-color:var(--primary)}
+  .stat.warn{background:var(--danger-soft); border-color:var(--danger-soft)}
+  .stat .sv{font-size:22px; font-weight:900; letter-spacing:-.5px; color:var(--text)}
+  .stat.main .sv, .stat.main .sl{color:#fff}
+  .stat.warn .sv{color:var(--danger)}
+  .stat .sl{font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:2px}
+  .searchbar{margin:8px 16px 0; background:var(--surface); border:1px solid var(--card-border); border-radius:999px; height:46px; display:flex; align-items:center; gap:8px; padding:0 16px; box-shadow:var(--shadow-soft)}
+  .searchbar input{flex:1; border:none; outline:none; background:transparent; font-size:14px; font-weight:500; color:var(--text); font-family:inherit}
+  .searchbar input::placeholder{color:var(--light)}
+  .brandline{margin:8px 16px 0}
+  .brandline .bd{display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:999px; height:46px; padding:0 16px; box-shadow:var(--shadow-soft); cursor:pointer}
+  .brandline .bd span{flex:1; font-size:14px; font-weight:700; color:var(--text)}
+  .chips{display:flex; gap:8px; padding:8px 16px}
+  .chip{padding:7px 14px; border-radius:999px; background:var(--surface); border:1px solid var(--border); font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; border:none}
+  .chip.on{background:var(--primary); color:#fff; border-color:var(--primary)}
+  .plist{padding:4px 16px 100px}
+  .pc{background:var(--surface); border:1px solid var(--card-border); border-radius:16px; padding:16px; margin-bottom:10px; box-shadow:var(--shadow-soft); cursor:pointer}
+  .pc:active{transform:scale(.99)}
+  .pc .top{display:flex; align-items:center; gap:10px}
+  .ic{width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:none}
+  .ic.ok{background:var(--primary-soft)} .ic.warn{background:var(--warning-soft)}
+  .pc .nm{font-size:15px; font-weight:700; letter-spacing:-.2px}
+  .pc .rf{font-size:11.5px; color:var(--muted); font-weight:500; margin-top:2px}
+  .pillbadge{margin-left:8px; background:var(--danger-soft); color:var(--danger); padding:4px 8px; border-radius:999px; font-size:10.5px; font-weight:700; flex:none}
+  .pc .div{height:1px; background:var(--border-light); margin:12px 0}
+  .pc .foot{display:flex; justify-content:space-between; align-items:flex-end}
+  .price{color:var(--primary); font-weight:800; font-size:15px}
+  .plabel{font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+  .stockcol{text-align:right; min-width:110px}
+  .srow{display:flex; align-items:baseline; gap:4px}
+  .sval{font-size:20px; font-weight:800; letter-spacing:-.5px}
+  .sval.low{color:var(--danger)}
+  .smin{font-size:11px; color:var(--muted); font-weight:500}
+  .track{height:4px; background:var(--border-light); border-radius:2px; margin-top:6px; overflow:hidden}
+  .fill{height:100%; border-radius:2px}
+  .fab{position:absolute; right:16px; bottom:20px; width:56px; height:56px; border-radius:28px; background:var(--primary); box-shadow:var(--shadow-fab); display:flex; align-items:center; justify-content:center; cursor:pointer; border:none; z-index:4}
+  /* ---------- Mouvements ---------- */
+  .mhero{background:var(--surface); border-bottom:1px solid var(--card-border); padding:16px}
+  .mhero .t{font-size:20px; font-weight:900; letter-spacing:-.6px}
+  .mhero .s{font-size:12px; color:var(--muted); font-weight:600; margin-top:2px}
+  .mactions{padding:16px}
+  .milist{padding:0 16px 40px}
+  .mi{display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--card-border); border-radius:16px; padding:14px; margin-bottom:8px; box-shadow:var(--shadow-soft)}
+  .mi .miic{width:40px; height:40px; border-radius:20px; display:flex; align-items:center; justify-content:center; flex:none; background:var(--bg)}
+  .mi .miic.entry{background:var(--primary-soft)} .mi .miic.exit{background:var(--danger-soft)}
+  .mi .mrow{flex:1; min-width:0}
+  .mi .mtop{display:flex; justify-content:space-between; align-items:center}
+  .mi .nm{font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-right:8px}
+  .mi .qty{font-size:14px; font-weight:800}
+  .mi .dt{font-size:11.5px; color:var(--muted); font-weight:500; margin-top:2px}
+  /* ---------- Recap ---------- */
+  .recap{padding:16px; display:flex; flex-direction:column; gap:8px}
+  .rtabs{display:flex; gap:8px; margin-bottom:8px}
+  .rtab{flex:1; padding:10px; border-radius:999px; background:var(--surface); border:1px solid var(--border); text-align:center; font-weight:700; font-size:13px; color:var(--muted); cursor:pointer}
+  .rtab.on{background:var(--primary); border-color:var(--primary); color:#fff}
+  .rgrid{display:flex; gap:8px}
+  .rgrid .grow{flex:1}
+  .rcard{background:var(--surface); border:1px solid var(--card-border); border-radius:16px; padding:14px; text-align:center; box-shadow:var(--shadow-soft)}
+  .rcard .rv{font-size:22px; font-weight:900; color:var(--text)}
+  .rcard .rl{font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:2px}
+  .rben{background:var(--primary); border-color:var(--primary); color:#fff; border-radius:16px; padding:16px; text-align:center}
+  .rben .rv{font-size:22px; font-weight:900; color:#fff}
+  .rben .rl{font-size:10px; font-weight:700; color:rgba(255,255,255,.85); text-transform:uppercase; letter-spacing:.5px; margin-top:2px}
+  .rrow{display:flex; justify-content:space-between; align-items:center; background:var(--surface); border:1px solid var(--card-border); border-radius:12px; padding:12px 14px; margin-bottom:8px}
+  .rrow .nm{font-weight:700; font-size:14px}
+  .rrow .st{font-size:12px; color:var(--muted); font-weight:600}
+  /* ---------- Commandes ---------- */
+  .ord{padding:0 16px 40px}
+  .oc{background:var(--surface); border:1px solid var(--card-border); border-radius:16px; padding:16px; margin-bottom:8px; box-shadow:var(--shadow-soft)}
+  .oc .oh{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px}
+  .oc .mg{font-size:15px; font-weight:800}
+  .oc .sp{font-size:13px; color:var(--text-2); margin-top:2px}
+  .oc .cl{font-size:13px; font-weight:700; color:var(--primary); margin-top:2px}
+  .oc .pr{font-size:13px; font-weight:700; color:var(--muted); margin-top:4px}
+  .oc .oad{display:flex; gap:8px; align-items:center; margin-top:10px}
+  .done-mini{font-size:12px; color:var(--primary); font-weight:800}
+  /* ---------- Alertes ---------- */
+  .aban{display:flex; align-items:center; gap:14px; background:var(--surface); border-bottom:1px solid var(--card-border); padding:16px}
+  .aban .bi{width:36px; height:36px; border-radius:10px; background:var(--warning-soft); display:flex; align-items:center; justify-content:center; color:var(--warning); font-weight:900; font-size:16px; flex:none}
+  .aban .bt{font-size:14px; font-weight:800}
+  .aban .bs{font-size:12px; color:var(--muted); font-weight:500}
+  .alist{padding:16px 16px 40px}
+  .ac{background:var(--surface); border:1px solid var(--card-border); border-left:3px solid var(--warning); border-radius:16px; padding:16px; margin-bottom:10px; box-shadow:var(--shadow-soft)}
+  .ac .ah{display:flex; align-items:center; gap:8px; margin-bottom:16px}
+  .ac .ah .ai{width:36px; height:36px; border-radius:10px; background:var(--warning-soft); display:flex; align-items:center; justify-content:center}
+  .ac .ah .nm{font-size:15px; font-weight:800}
+  .ac .ah .rf{font-size:11.5px; color:var(--muted); font-weight:500}
+  .minus{background:var(--danger-soft); color:var(--danger); font-weight:800; font-size:13px; padding:5px 10px; border-radius:999px; flex:none}
+  .astock{display:flex; background:var(--bg); border:1px solid var(--border-light); border-radius:12px; padding:8px; align-items:center}
+  .astock>div{flex:1; text-align:center}
+  .astock .al{font-size:9.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px}
+  .astock .av{font-size:18px; font-weight:900; margin-top:2px}
+  .astock .vd{width:1px; height:28px; background:var(--border-light)}
+  .shop{color:var(--danger)}
+  /* ---------- Detail ---------- */
+  .det{padding:16px}
+  .dh{display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--card-border); border-radius:16px; padding:16px; box-shadow:var(--shadow-soft); margin-bottom:12px}
+  .dh .di{width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:none}
+  .dh .dm{font-size:16px; font-weight:800}
+  .dh .dr{font-size:11.5px; color:var(--muted); font-weight:500; margin-top:2px}
+  .scard{background:var(--surface); border:1px solid var(--card-border); border-radius:16px; padding:20px; box-shadow:var(--shadow-card); margin-bottom:12px}
+  .scard .top{display:flex; justify-content:space-between; align-items:center}
+  .scard .sl{font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+  .scard .sbig{display:flex; align-items:baseline; margin-top:4px}
+  .scard .sbig .v{font-size:36px; font-weight:900; letter-spacing:-1px}
+  .scard .sbig .mx{font-size:13px; color:var(--muted); font-weight:600; margin-left:6px}
+  .circle{width:56px; height:56px; border-radius:28px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; border:3px solid}
+  .c.ok{background:var(--primary-soft); border-color:rgba(46,125,50,.2); color:var(--primary)}
+  .c.warn{background:var(--danger-soft); border-color:rgba(229,57,53,.2); color:var(--danger)}
+  .scard .btrack{height:6px; background:var(--bg); border-radius:3px; margin-top:16px; overflow:hidden}
+  .scard .bfill{height:100%; border-radius:3px}
+  .prlow{font-size:13px; color:var(--muted); font-weight:500; margin-top:8px}
+  .prlow b{color:var(--primary); font-weight:800}
+  .sec{display:flex; justify-content:space-between; align-items:center; margin:4px 0 8px}
+  .sec .t{font-size:14px; font-weight:800}
+  .sec .n{font-size:12px; font-weight:700; color:var(--muted); background:var(--surface); border:1px solid var(--card-border); padding:4px 8px; border-radius:999px}
+  /* ---------- Settings ---------- */
+  .set{padding:16px}
+  .shead{display:flex; align-items:center; gap:10px; margin-bottom:16px}
+  .sav{width:48px; height:48px; border-radius:14px; background:var(--primary); display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; font-weight:800}
+  .srow{display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--card-border); border-radius:16px; padding:14px; margin-bottom:8px; cursor:pointer}
+  .srow:active{transform:scale(.99)}
+  .srow .sg{width:38px; height:38px; border-radius:11px; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:17px; flex:none}
+  .srow .sm{font-size:14.5px; font-weight:700}
+  .srow .ss{font-size:12px; color:var(--muted); font-weight:500; margin-top:1px}
+  .srow .che{color:var(--light); font-weight:600; font-size:16px}
+  /* ---------- Toast ---------- */
+  .toast{position:absolute; left:50%; transform:translateX(-50%); bottom:88px; background:var(--text); color:#fff; font-size:12.5px; font-weight:600; padding:10px 16px; border-radius:12px; box-shadow:var(--shadow-card); z-index:120; white-space:nowrap; max-width:90%; text-align:center}
+  
+  /* ---------- Menu Sheet Bottom Modal ---------- */
+  .menu-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--overlay);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease-out;
+    border-radius: 40px; /* match frame */
+    overflow: hidden;
+  }
+  .menu-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .menu-sheet {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: var(--surface);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding: 12px 16px;
+    transform: translateY(100%);
+    transition: transform 0.25s cubic-bezier(0.1, 0.76, 0.55, 0.94);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.15);
+  }
+  .menu-overlay.visible .menu-sheet {
+    transform: translateY(0);
+  }
+  .menu-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    align-self: center;
+    margin-bottom: 16px;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 8px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    color: var(--text);
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+  }
+  .menu-item:hover {
+    background: var(--border-light);
+  }
+  .menu-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    align-items: center;
+    justify-content: center;
+    margin-right: 16px;
+    display: flex;
+    background: var(--primary-soft);
+  }
+  .menu-item-label {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .menu-item-badge {
+    min-width: 20px;
+    height: 20px;
+    border-radius: 8px;
+    padding: 0 5px;
+    align-items: center;
+    justify-content: center;
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+  }
+  .menu-footer {
+    padding: 16px 0;
+    border-top: 1px solid var(--card-border);
+    align-items: center;
+    text-align: center;
+    margin-top: 8px;
+  }
+  .menu-footer-text {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ---------- Switch / Slider for Dark Mode ---------- */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #374151;
+    transition: .3s;
+    border-radius: 24px;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+  }
+  .switch input:checked + .slider {
+    background-color: var(--primary);
+  }
+  .switch input:checked + .slider:before {
+    transform: translateX(20px);
+  }
+
+  /* ---------- Dark Mode Overrides for Phone Frame ---------- */
+  .frame.dark {
+    --bg: #090D14;
+    --surface: #0F1720;
+    --card-border: #1F2937;
+    --border: #1F2937;
+    --border-light: #161F2B;
+    --text: #FFFFFF;
+    --text-2: #E5E7EB;
+    --muted: #9CA3AF;
+    --light: #6B7280;
+    --primary-soft: #1B5E20;
+    --danger-soft: rgba(229,57,53,0.15);
+    --warning-soft: rgba(245,124,0,0.15);
+    --info-soft: rgba(30,136,229,0.15);
+  }
+  .frame.dark .card, .frame.dark .pc, .frame.dark .mi, .frame.dark .rcard, .frame.dark .rrow, .frame.dark .oc, .frame.dark .ac, .frame.dark .dh, .frame.dark .srow, .frame.dark .brandline .bd, .frame.dark .rtab, .frame.dark .alertbox {
+    background: var(--surface);
+    border-color: var(--card-border);
+  }
+  .frame.dark .field .box {
+    background: #161F2B;
+    border-color: #1F2937;
+  }
+  .frame.dark .appheader, .frame.dark .tabbar {
+    background: var(--surface);
+    border-color: var(--card-border);
+  }
+  .frame.dark .statusbar {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .frame.dark .statusbar .dot, .frame.dark .statusbar .wifi, .frame.dark .statusbar .battery {
+    border-color: var(--text);
+  }
+  .frame.dark .statusbar .dot:after, .frame.dark .statusbar .wifi:before, .frame.dark .statusbar .battery:after, .frame.dark .statusbar .battery:before {
+    background: var(--text);
+  }
+  .frame.dark .searchbar {
+    background: var(--surface);
+    border-color: var(--card-border);
+  }
+  .frame.dark .searchbar input {
+    color: var(--text);
+  }
+  .frame.dark .chip {
+    background: var(--surface);
+    border-color: var(--card-border);
+  }
+  /* ---------- Status / hint ---------- */
+  .cap{display:flex; gap:10px; align-items:center; justify-content:center; margin-top:16px; color:#8B91A6; font-size:12px}
+  .dot-live{width:8px; height:8px; border-radius:50%; background:#34D399; box-shadow:0 0 10px #34D399}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:10px}
+  .legend span{font-size:12px; color:#C6CBD9; display:flex; align-items:center; gap:6px}
+  .lg{display:inline-block; width:14px; height:14px; border-radius:5px; background:var(--primary)}
+  .lg.gen{background:var(--primary-soft); border:1px solid var(--primary)}
+  .lg.pri{background:var(--primary)} .lg.dan{background:var(--danger)} .lg.war{background:var(--warning)} .lg.sur{background:#fff; border:1px solid var(--card-border)}
+  @media (max-width: 860px){ .sidebar{position:static; max-width:none} }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand-row">
+    <div class="brand-logo">◈</div>
+    <div>
+      <div class="brand-name">GestionStock</div>
+      <div class="brand-sub">Maquette interactive · HTML autonome · fidèle au design React Native</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Écrans</h3>
+      <button class="nav-item" data-id="login"><span class="g">🔑</span> Connexion</button>
+      <div class="nav-sep"></div>
+      <button class="nav-item" data-id="accueil"><span class="g">🏠</span> Accueil</button>
+      <button class="nav-item" data-id="stock"><span class="g">📦</span> Stock PC</button>
+      <button class="nav-item" data-id="mouvements"><span class="g">⇄</span> Mouvements</button>
+      <button class="nav-item" data-id="recap"><span class="g">📊</span> Récap</button>
+      <button class="nav-item" data-id="commandes"><span class="g">📅</span> Commandes</button>
+      <div class="nav-sep"></div>
+      <button class="nav-item" data-id="detail"><span class="g">🔍</span> Détail produit</button>
+      <button class="nav-item" data-id="parametres"><span class="g">⚙️</span> Paramètres</button>
+      <div class="nav-sep"></div>
+      
+      <!-- Theme toggle -->
+      <div class="sidebar-theme-toggle" style="margin-top: 12px; padding: 10px 12px; background: #1E2430; border-radius: 12px; display: flex; align-items: center; justify-content: space-between;">
+        <span style="color: #C6CBD9; font-size: 13px; font-weight: 600;">Mode Sombre</span>
+        <label class="switch">
+          <input type="checkbox" id="dark-mode-toggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="nav-hint" style="margin-top: 14px;">💡 Cliquez directement dans le téléphone : onglets en bas, bouton Menu, cartes produit, engrenage en haut à droite, bouton « Se connecter ».</div>
+    </aside>
+
+    <div class="stage">
+      <div class="phone-scene">
+        <div class="phone">
+          <div class="speaker"></div>
+          <div class="frame" id="frame"></div>
+        </div>
+        <div class="cap"><span class="dot-live"></span> Maquette interactive · données fictives</div>
+        <div class="legend">
+          <span><i class="lg pri"></i> Primaire #2E7D32</span>
+          <span><i class="lg dan"></i> Danger #E53935</span>
+          <span><i class="lg war"></i> Alerte #F57C00</span>
+          <span><i class="lg sur"></i> Surface #FFFFFF</span>
+          <span><i class="lg gen"></i> Soft #EAF4EB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   GestionStock — interactive mockup
+   Fidèle au thème (colors.js / spacing.js) de l'application
+   ============================================================ */
+const C = {
+  primary:'#2E7D32', primaryDark:'#1B5E20', primaryLight:'#43A047', primarySoft:'#EAF4EB',
+  bg:'#F6F7FB', surface:'#FFFFFF', card:'#EEF0F6',
+  text:'#1A1D2E', sub:'#3A3F55', muted:'#8E94A6', light:'#B0B6C8',
+  border:'#E8EAF1', borderLight:'#F0F1F5',
+  danger:'#E53935', dangerSoft:'#FDEDEC', warning:'#F57C00', warningSoft:'#FFF3E0',
+  info:'#1E88E5', infoSoft:'#E3F2FD'
+};
+const money = (n) => n.toLocaleString('fr-FR').replace(/\u202f/g,' ') + ' F';
+
+/* ---------- données simulées ---------- */
+const PRODUCTS = [
+  { id:'p1', marque:'HP', nom:'Pavilion 15', ref:'HP-PAV15', specs:'i7 · 16Go RAM · 512Go SSD', vente:385000, achat:340000, stock:12, seuil:5 },
+  { id:'p2', marque:'Lenovo', nom:'ThinkPad T14', ref:'LN-T14', specs:'i5 · 8Go RAM · 256Go SSD', vente:420000, achat:365000, stock:3, seuil:5 },
+  { id:'p3', marque:'Dell', nom:'Inspiron 15', ref:'DL-IN15', specs:'Ryzen 5 · 512Go SSD', vente:350000, achat:300000, stock:10, seuil:4 },
+  { id:'p4', marque:'Asus', nom:'VivoBook 15', ref:'AS-VB15', specs:'i3 · 8Go RAM · 256Go SSD', vente:275000, achat:235000, stock:2, seuil:5 },
+  { id:'p5', marque:'Apple', nom:'MacBook Air M2', ref:'AP-MBA2', specs:'M2 · 8Go · 256Go SSD', vente:950000, achat:820000, stock:6, seuil:2 },
+  { id:'p6', marque:'Acer', nom:'Aspire 5', ref:'AC-AS5', specs:'i3 · 4Go RAM · 128Go SSD', vente:240000, achat:205000, stock:8, seuil:10 }
+];
+const MOVEMENTS = [
+  { type:'entree', nom:'HP · Pavilion 15', qty:5, sign:'+', date:'12 sept · 14:32 · Prix 340 000 × 5 = 1 700 000 F' },
+  { type:'sortie', nom:'Lenovo · ThinkPad T14', qty:2, sign:'−', date:'12 sept · 10:05 · Prix 420 000 × 2 = 840 000 F' },
+  { type:'entree', nom:'Dell · Inspiron 15', qty:10, sign:'+', date:'11 sept · 16:20 · Prix 300 000 × 10 = 3 000 000 F' },
+  { type:'ajustement', nom:'Asus · VivoBook 15', qty:1, sign:'Δ −', date:'11 sept · 09:40 · Inventaire constaté' },
+  { type:'sortie', nom:'Apple · MacBook Air M2', qty:1, sign:'−', date:'10 sept · 17:12 · Prix 950 000 × 1 = 950 000 F' }
+];
+const ORDERS = [
+  { type:'achat', pill:'Achat prévu', cool:1, marque:'Lenovo ThinkPad T14', qty:3, client:null, date:'18 sept 2026', price:money(1260000)+' estimé', done:false },
+  { type:'commande', pill:'Commande client', cool:0, marque:'HP Pavilion 15', qty:2, client:'Client : M. Koné', date:'15 sept 2026', price:money(770000)+' estimé', done:false },
+  { type:'achat', pill:'Achat prévu', cool:1, marque:'Asus VivoBook 15', qty:5, client:null, date:'22 sept 2026', price:money(1175000)+' estimé', done:false },
+  { type:'commande', pill:'Commande client', cool:0, marque:'Dell Inspiron 15', qty:1, client:'Client : SARL Nova', date:'13 sept 2026', price:'—', done:true }
+];
+const ALERTS = [
+  { nom:'Lenovo · ThinkPad T14', ref:'LN-T14 · Catégorie PC', stock:3, seuil:5 },
+  { nom:'Asus · VivoBook 15', ref:'AS-VB15 · Catégorie PC', stock:2, seuil:5 },
+  { nom:'Acer · Aspire 5', ref:'AC-AS5 · Catégorie PC', stock:8, seuil:10 }
+];
+
+/* ---------- icônes SVG (style linear) ---------- */
+let _id = 0;
+function icon(name, size, color, sw, label){
+  const p = {
+    home:'M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.8v-5.2H9.8V21H5a1 1 0 0 1-1-1v-9.5Z',
+    box:'M4 8.3 12 4l8 4.3v8L12 21l-8-4.7V8.3Z M12 4v8.6 M4 8v8l8 5 L20 16V8l-8 4.6',
+    swap:'M8 4 4 8l4 4 M4 8h16 M16 20l4-4-4-4 M20 16H4',
+    chart:'M4 20V11 M10 20V4 M16 20v-6 M22 20H2',
+    calendar:'M6 3v3.5 M18 3v3.5 M4 7h16v13.5H4z M4 11h16',
+    bell:'M12 20.5a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm7-12v-3.5h-3a4 4 0 0 1-8 0H5V8.5c0 1.5-2.5 3-2.5 6 0 2 3.5 3.5 9.5 3.5s9.5-1.5 9.5-3.5C19.5 11.5 17 10 17 8.5Z',
+    search:'M11 4a7 7 0 1 1-7 7 7 7 0 0 1 7-7Zm9.5 16-4.6-4.6',
+    plus:'M12 5v14 M5 12h14',
+    back:'M14.5 4.5 7.5 12l7 7.5',
+    gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.3 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2l.3 2.6h4l.3-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6A7 7 0 0 0 19 12Z',
+    chevron:'M9 5l7 7-7 7',
+    download:'M12 3v12 m6-6-6 6-6-6',
+    arrowdown:'M12 5v14 M6 13l6 6 6-6',
+    arrowup:'M12 19V5 M6 11l6-6 6 6',
+    'bars-h':'M4 6h16 M4 12h16 M4 18h16',
+    'arrow-left':'M19 12H5 M12 19l-7-7 7-7'
+  }[name] || p.box;
+  const gid = 'g' + (++_id);
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="'+(sw||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-label="'+(label||name)+'">'+
+    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
+    '<stop offset="0" stop-color="'+color+'" stop-opacity="0.9"/><stop offset="1" stop-color="'+color+'" stop-opacity="0.7"/>'+
+    '</linearGradient></defs><path d="'+p+'" stroke="url(#'+gid+')"/></svg>';
+}
+
+/* ---------- écrans ---------- */
+const TABS = [
+  { id:'accueil', icon:'home', label:'Accueil', title:'Accueil' },
+  { id:'stock', icon:'box', label:'Stock', title:'Stock' }
+];
+const MENU_ITEMS = [
+  { route:'mouvements', icon:'swap', label:'Mouvements', color:C.primary },
+  { route:'recap', icon:'chart', label:'Récap', color:C.primary },
+  { route:'commandes', icon:'calendar', label:'Commandes', color:C.info }
+];
+const BADGES = { commandes: ORDERS.filter(o=>!o.done).length };
+
+let state = { screen:'login', tab:'accueil', product:null, menuOpen:false };
+
+const stockRatio = (p) => p.seuil > 0 ? Math.min(p.stock/(p.seuil*2), 1) : 1;
+
+function statusBar(){
+  return '<div class="statusbar"><span>9:41</span><div class="icons"><div class="dot"></div><div class="wifi"></div><div class="battery"></div></div></div>';
+}
+function header(title, opts){
+  const o = opts || {};
+  let left = '';
+  if(o.back) {
+    left = '<button class="back" data-act="back">'+icon('back',20,C.text,2.2)+'</button>';
+  } else if(o.arrowLeftHome) {
+    left = '<button class="back" data-act="home" style="width:38px;height:38px;border-radius:12px;background:transparent;border:none;">'+icon('arrow-left',22,C.text,2)+'</button>';
+  }
+  let right = '';
+  if(o.homeRight) {
+    right = '<button class="back" data-act="home" style="width:38px;height:38px;border-radius:12px;background:transparent;border:none;">'+icon('home',22,C.text,1.8)+'</button>';
+  } else if(o.gear) {
+    right = '<button class="gear" data-act="settings" style="width:38px;height:38px;border-radius:12px;background:var(--primary-soft);border:none;display:flex;align-items:center;justify-content:center;">'+icon('gear',20,C.primary,2)+'</button>';
+  }
+  return '<div class="appheader">'+left+'<h1>'+title+'</h1>'+right+'</div>';
+}
+function tabbar(active){
+  let h = '<div class="tabbar" style="height:76px;padding-top:8px;">';
+  TABS.forEach(t=>{
+    const on = t.id===active;
+    h += '<button class="tab'+(on?' active':'')+'" data-act="tab" data-tab="'+t.id+'" style="border-radius:16px;padding:8px 4px;">'+
+      '<span class="twrap" style="position:relative">'+icon(t.icon,24,on?'#fff':C.muted)+'</span>'+
+      '<span class="tlabel" style="font-size:13px;font-weight:800;margin-top:2px;">'+t.label+'</span></button>';
+  });
+
+  const totalBadge = BADGES.commandes || 0;
+  let b = '';
+  if(totalBadge > 0) {
+    b = '<span class="badge" style="background:'+C.danger+';top:-4px;right:-8px;min-width:17px;height:17px;border-radius:8px;">'+totalBadge+'</span>';
+  }
+
+  // Menu Button with primary icon background
+  h += '<button class="tab" data-act="open-menu" style="border-radius:16px;padding:6px 4px;margin-left:6px;">'+
+    '<span class="twrap" style="position:relative;background:'+C.primary+';width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;">'+
+      icon('bars-h',22,'#fff',2.2)+b+
+    '</span>'+
+    '<span class="tlabel" style="font-size:13px;font-weight:800;color:var(--text);margin-top:2px;">Menu</span></button>';
+
+  return h+'</div>';
+}
+
+function menuSheetModal(){
+  const isVis = state.menuOpen ? ' visible' : '';
+  const totalBadge = BADGES.commandes || 0;
+  return '<div class="menu-overlay'+isVis+'" data-act="close-menu">'+
+    '<div class="menu-sheet" onclick="event.stopPropagation()">'+
+      '<div class="menu-handle"></div>'+
+      MENU_ITEMS.map(item=>{
+        const isCmd = item.route === 'commandes';
+        const badgeHtml = (isCmd && totalBadge > 0) ? '<span class="menu-item-badge" style="background:'+item.color+'">'+totalBadge+'</span>' : '';
+        return '<button class="menu-item" data-act="nav-menu" data-route="'+item.route+'">'+
+          '<div class="menu-item-icon" style="background:var(--primary-soft)">'+icon(item.icon,20,item.color,2)+'</div>'+
+          '<span class="menu-item-label">'+item.label+'</span>'+
+          badgeHtml+
+        '</button>';
+      }).join('')+
+      '<div class="menu-footer">'+
+        '<div class="menu-footer-text">Stock simplifié : seuil fixé à 1</div>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+const card = (opt) => { 
+  let style=''; 
+  if(opt.bg) style += 'background:'+opt.bg+';border-color:'+opt.bg;
+  let fg = opt.fg ? ';color:'+opt.fg : '';
+  style += fg;
+  return '<div class="dcard" style="'+style+'"><div class="val" style="color:'+(opt.fg||C.text)+'">'+opt.value+'</div><div class="lab" style="color:'+(opt.fg||C.muted)+'">'+opt.label+'</div><div class="sub" style="color:'+(opt.fg||C.muted)+'">'+opt.sub+'</div></div>';
+};
+
+function screenLogin(){
+  return '<div class="appbody scroll"><div class="login">'+
+    '<div class="logo">◈</div>'+
+    '<div style="font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:'+C.primary+';margin-bottom:8px">GestionStock</div>'+
+    '<div style="font-size:32px;font-weight:900;line-height:1.05;letter-spacing:-.8px">Votre stock,<br>sous contrôle.</div>'+
+    '<div style="font-size:14px;color:var(--muted);line-height:1.45;margin-top:8px;font-weight:500">Gérez vos produits, suivez les mouvements et évitez les ruptures — tout en un endroit.</div>'+
+    '<div class="card" style="margin-top:20px;padding:20px">'+
+      '<div style="font-size:18px;font-weight:800">Connexion</div>'+
+      '<div style="font-size:13px;color:var(--muted);font-weight:500;margin:4px 0 16px">Entrez vos identifiants pour continuer</div>'+
+      '<div class="field"><label>Identifiant</label><div class="box filled">admin</div></div>'+
+      '<div class="field"><label>Mot de passe</label><div class="box filled">••••••••</div></div>'+
+      '<button class="btn primary" style="width:100%" data-act="login">Se connecter</button>'+
+      '<div class="spaced" style="display:flex;justify-content:space-between"><div><span class="k">Compte démo</span></div><div><span class="v">admin / admin123</span></div></div>'+
+    '</div>'+
+    '<div class="feat">'+
+      '<div><div class="fi">◧</div><span>Inventaire temps réel</span></div>'+
+      '<div><div class="fi">↕</div><span>Entrées / sorties</span></div>'+
+      '<div><div class="fi">⚑</div><span>Alertes stock bas</span></div>'+
+    '</div>'+
+  '</div></div>';
+}
+
+function screenAccueil(){
+  const cards = card({value:128, label:'Stock total reçu', sub:'12 modèles', bg:C.primary, fg:'#fff'}) +
+                card({value:45, label:'Nombre vendu', sub:'sorties cumulées'}) +
+                card({value:83, label:'Nombre restant', sub:'disponible en stock'});
+  return '<div class="appbody scroll"><div class="dash">'+cards+
+  '</div></div>' + tabbar('accueil');
+}
+
+function productCard(p){
+  const low = p.stock <= p.seuil;
+  const ratio = stockRatio(p);
+  return '<div class="pc" data-act="detail" data-id="'+p.id+'">'+
+    '<div class="top"><div class="ic '+(low?'warn':'ok')+'">'+icon('box',22,low?C.danger:C.primary)+'</div>'+
+    '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center">'+
+      '<div class="nm" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+p.marque+' · '+p.nom+'</div>'+
+      (low?'<span class="pillbadge">Stock bas</span>':'')+
+    '</div><div class="rf">'+(p.specs)+' · '+p.ref+'</div></div></div>'+
+    '<div class="div"></div>'+
+    '<div class="foot"><div><div class="plabel">Vente</div><div class="price">'+money(p.vente)+'</div></div>'+
+    '<div class="stockcol"><div class="srow"><span class="sval '+(low?'low':'')+'">'+p.stock+'</span><span class="smin">/ '+p.seuil+' min · pièce</span></div>'+
+    '<div class="track"><div class="fill" style="width:'+Math.max(ratio*100,6)+'%;background:'+(low?C.danger:C.primary)+'"></div></div></div></div>'+
+  '</div>';
+}
+function screenStock(){
+  const low = PRODUCTS.filter(p=>p.stock<=p.seuil).length;
+  return '<div class="appbody"><div class="scroll">'+
+    '<div class="stats">'+
+      '<div class="stat main"><div class="sv">'+PRODUCTS.length+'</div><div class="sl">Total produits</div></div>'+
+      '<div class="stat"><div class="sv" style="color:'+C.primary+'">'+(PRODUCTS.length-low)+'</div><div class="sl">En stock</div></div>'+
+      '<div class="stat '+(low>0?'warn':'')+'"><div class="sv" style="color:'+(low>0?C.danger:C.text)+'">'+low+'</div><div class="sl">Stock bas</div></div>'+
+    '</div>'+
+    '<div class="searchbar">'+icon('search',20,C.muted,1.9)+'<input placeholder="Rechercher produit, réf, catégorie..." value=""/><span style="font-size:16px;color:var(--light)">✕</span></div>'+
+    '<div class="brandline"><div class="bd">'+icon('box',18,C.primary,1.9)+'<span>Toutes les marques</span><span style="color:var(--muted);font-size:16px">▾</span></div></div>'+
+    '<div class="chips"><button class="chip on" data-act="none">Tous</button><button class="chip" data-act="none">En stock</button><button class="chip" data-act="none">Alertes · '+low+'</button></div>'+
+    '<div class="plist">'+PRODUCTS.map(productCard).join('')+'</div>'+
+  '</div>'+
+    '<button class="fab" data-act="toast">'+icon('plus',28,'#fff',2.4)+'</button>'+
+  '</div>' + tabbar('stock');
+}
+
+function movementItem(m){
+  const isEntry=m.type==='entree', isExit=m.type==='sortie';
+  const c = isEntry?C.primary:isExit?C.danger:C.muted;
+  const cls = isEntry?'entry':isExit?'exit':'';
+  const pillBg = isEntry ? C.primarySoft : isExit ? C.dangerSoft : C.bg;
+  return '<div class="mi"><div class="miic '+cls+'">'+
+    icon(isEntry?'arrowdown':isExit?'arrowup':'swap',20,c,2,isEntry?'entrée':'sortie')+
+    '</div><div class="mrow"><div class="mtop"><span class="nm">'+m.nom+'</span>'+
+    '<span class="qty pill" style="color:'+c+';background:'+pillBg+'">'+m.sign+m.qty+'</span></div>'+
+    '<div class="dt">'+m.date+'</div></div></div>';
+}
+function screenMouvements(){
+  return '<div class="appbody"><div class="mhero"><div class="t">'+MOVEMENTS.length+' mouvements</div><div class="s">Historique complet des entrées, sorties &amp; ajustements</div></div>'+
+    '<div class="chips" style="padding-top:12px"><button class="chip on" data-act="none">Tous</button><button class="chip" data-act="none">Entrées</button><button class="chip" data-act="none">Sorties</button><button class="chip" data-act="none">Ajustements</button></div>'+
+    '<div class="mactions row"><button class="btn primary" style="flex:1;padding:12px" data-act="toast">+ Achat</button><button class="btn danger" style="flex:1;padding:12px" data-act="toast">− Vente</button><button class="btn outline" style="flex:1;padding:12px" data-act="toast">Δ Ajuster</button></div>'+
+    '<div class="milist">'+MOVEMENTS.map(movementItem).join('')+'</div>'+
+    '</div>' + tabbar('');
+}
+
+function screenRecap(){
+  return '<div class="appbody scroll"><div class="recap">'+
+    '<div class="rtabs"><div class="rtab on" data-act="none">Jour</div><div class="rtab" data-act="none">Semaine</div><div class="rtab" data-act="none">Mois</div></div>'+
+    '<div class="rgrid"><div class="grow rcard"><div class="rv">8</div><div class="rl">Qté achetée</div></div><div class="grow rcard"><div class="rv">5</div><div class="rl">Qté vendue</div></div></div>'+
+    '<div class="rgrid"><div class="grow rcard"><div class="rv" style="font-size:16px">'+money(2795000)+'</div><div class="rl">Total achats</div></div><div class="grow rcard"><div class="rv" style="font-size:16px">'+money(1890000)+'</div><div class="rl">Total ventes</div></div></div>'+
+    '<div class="rben"><div class="rv">'+money(245000)+'</div><div class="rl">Bénéfices · 8 mouvements</div></div>'+
+    '<div style="margin:8px 0 4px;font-size:14px;font-weight:800">Détail par produit</div>'+
+    '<div class="rrow"><span class="nm">HP Pavilion 15</span><span class="st">+5 / −2 · '+money(90000)+'</span></div>'+
+    '<div class="rrow"><span class="nm">Lenovo ThinkPad T14</span><span class="st">+3 / −1 · '+money(55000)+'</span></div>'+
+    '<div class="rrow"><span class="nm">Dell Inspiron 15</span><span class="st">0 / −2 · '+money(100000)+'</span></div>'+
+  '</div></div>' + tabbar('');
+}
+
+function orderCard(o){
+  const pillBg = o.cool ? C.primarySoft : C.infoSoft;
+  const pillFg = o.cool ? C.primary : C.info;
+  let actions = o.done
+    ? '<span class="done-mini">✓ terminé</span>'
+    : '<span class="btn" style="background:'+C.primary+';color:#fff;padding:8px 14px;font-size:12px;font-weight:800;border-radius:999px" data-act="toast">Terminé</span>';
+  return '<div class="oc">'+
+    '<div class="oh"><span class="pill" style="background:'+pillBg+';color:'+pillFg+'">'+o.pill+'</span><span style="font-size:12px;color:var(--muted);font-weight:600">'+o.date+'</span></div>'+
+    '<div class="mg">'+o.marque+' × '+o.qty+' pièce</div>'+
+    (o.client?'<div class="cl">'+o.client+'</div>':'')+
+    '<div class="pr">'+o.price+'</div>'+
+    '<div class="oad">'+actions+'<span style="color:var(--danger);font-weight:700;font-size:12px;cursor:pointer;padding:8px 10px" data-act="toast">Supprimer</span></div>'+
+  '</div>';
+}
+function screenCommandes(){
+  return '<div class="appbody"><div class="scroll" style="padding-top:16px">'+
+    '<div class="row" style="padding:0 16px 12px"><button class="btn primary" style="flex:1" data-act="toast">+ Achat prévu</button><button class="btn outline" style="flex:1" data-act="toast">+ Commande</button></div>'+
+    '<div class="ord">'+ORDERS.map(orderCard).join('')+'</div>'+
+  '</div></div>' + tabbar('');
+}
+
+function alertCard(a){
+  const missing = Math.max(a.seuil - a.stock, 0);
+  const pct = a.seuil>0 ? Math.min(a.stock/a.seuil*100,100) : 0;
+  return '<div class="ac">'+
+    '<div class="ah"><div class="ai">'+icon('bell',20,C.danger,1.9)+'</div>'+
+    '<div style="flex:1;min-width:0"><div class="nm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+a.nom+'</div><div class="rf">Réf '+a.ref+'</div></div>'+
+    '<span class="minus">−'+missing+'</span></div>'+
+    '<div class="astock">'+
+      '<div><div class="al">Actuel</div><div class="av shop">'+a.stock+'</div></div>'+
+      '<div class="vd"></div>'+
+      '<div><div class="al">Seuil</div><div class="av">'+a.seuil+'</div></div>'+
+      '<div class="vd"></div>'+
+      '<div><div class="al">Manquant</div><div class="av" style="color:'+C.warning+'">'+missing+'</div></div>'+
+    '</div>'+
+    '<div class="track" style="margin-top:8px"><div class="fill" style="width:'+pct+'%;background:'+C.danger+'"></div></div>'+
+  '</div>';
+}
+function screenAlertes(){
+  return '<div class="appbody"><div class="scroll">'+
+    '<div class="aban"><div class="bi">!</div><div style="flex:1"><div class="bt">'+ALERTS.length+' produits en alerte</div><div class="bs">Stock inférieur ou égal au seuil minimum</div></div>'+
+    '<span class="btn" style="background:'+C.primarySoft+';color:'+C.primary+';border:1px solid '+C.primaryLight+';font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px" data-act="toast">Gérer</span></div>'+
+    '<div class="alist">'+ALERTS.map(alertCard).join('')+'</div>'+
+  '</div></div>' + tabbar('alertes');
+}
+
+function screenDetail(){
+  if(!state.product) state.product = PRODUCTS[1];
+  const p = state.product;
+  const low = p.stock <= p.seuil;
+  const ratio = p.seuil>0 ? Math.min(p.stock/(p.seuil*2),1) : 1;
+  const moveHist = MOVEMENTS.filter(m=>m.nom.includes(p.marque)).slice(0,2);
+  return '<div class="appbody scroll"><div class="det">'+
+    '<div class="dh"><div class="di '+(low?'warn':'ok')+'" style="background:'+(low?C.warningSoft:C.primarySoft)+'">'+icon('box',24,low?C.danger:C.primary)+'</div>'+
+    '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><div class="dm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+p.marque+' · '+p.nom+'</div>'+(low?'<span class="pillbadge">Stock bas</span>':'')+'</div>'+
+    '<div class="dr">Réf '+p.ref+' · Catégorie PC</div><div class="dr">'+p.specs+'</div></div></div>'+
+    '<div class="scard"><div class="top"><div><div class="sl">Stock actuel</div><div class="sbig"><span class="v '+(low?'shop':'')+'" style="'+(low?'color:'+C.danger:'')+'">'+p.stock+'</span><span class="mx">/ '+p.seuil+' minimum · pièce</span></div></div>'+
+    '<div class="circle '+(low?'warn':'ok')+'">'+Math.round(ratio*100)+'%</div></div>'+
+    '<div class="btrack"><div class="bfill" style="width:'+Math.max(ratio*100,6)+'%;background:'+(low?C.danger:C.primary)+'"></div></div>'+
+    '<div class="prlow">Achat · <b>'+money(p.achat)+'</b> &nbsp;&nbsp; Vente · <b>'+money(p.vente)+'</b></div></div>'+
+    '<div class="row" style="margin-bottom:16px"><button class="btn primary" style="flex:1" data-act="toast">＋ Entrée</button><button class="btn danger" style="flex:1" data-act="toast">－ Sortie</button></div>'+
+    '<div class="sec"><span class="t">Historique</span><span class="n">'+moveHist.length+' mouvements</span></div>'+
+    (moveHist.length ? '<div class="pad" style="padding:0">'+moveHist.map(movementItem).join('')+'</div>' : '')+
+  '</div></div>';
+}
+
+function screenSettings(){
+  const rows = [
+    ['👤','Compte & sécurité','Identifiant, mot de passe, session'],
+    ['🌐','Langue & affichage','Langue, monnaie, format date'],
+    ['🔔','Notifications','Alertes push stock & récap'],
+    ['⚠️','Gestion des alertes','Activer, seuils par produit'],
+    ['📦','Stock & inventaire','Seuil défaut, catégories, unités'],
+    ['📷','Scan & appareil','Son, vibration, caméra'],
+    ['☁️','Données & synchronisation','Stockage local, réinitialiser'],
+    ['⇄','Import / Export','Fichiers CSV produits & mouvements'],
+    ['❓','Aide & support','Guide, FAQ, contact'],
+    ['ℹ️','À propos & légal','Version, CGU, confidentialité']
+  ];
+  return '<div class="appbody scroll"><div class="set">'+
+    '<div class="shead"><div class="sav">A</div><div><div style="font-size:17px;font-weight:800">admin</div><div style="font-size:12px;color:var(--muted);font-weight:500">Boutique unique · thème clair</div></div></div>'+
+    rows.map(r=>'<div class="srow"><div class="sg">'+r[0]+'</div><div style="flex:1"><div class="sm">'+r[1]+'</div><div class="ss">'+r[2]+'</div></div><span class="che">›</span></div>').join('')+
+  '</div></div>';
+}
+
+/* ---------- statut (barre réseau) + header -------------------- */
+function render(){
+  const f = document.getElementById('frame');
+  const s = state.screen;
+  
+  // Navigation titles & headers
+  let title = 'Accueil';
+  let back = false;
+  let arrowLeftHome = false;
+  let gear = false;
+  let homeRight = false;
+
+  if(s === 'accueil') {
+    title = 'Accueil';
+    gear = true;
+  } else if(s === 'stock') {
+    title = 'Stock';
+    arrowLeftHome = true;
+    gear = true;
+  } else if(s === 'mouvements') {
+    title = 'Mouvements';
+    arrowLeftHome = true;
+    gear = true;
+  } else if(s === 'recap') {
+    title = 'Récap';
+    arrowLeftHome = true;
+    gear = true;
+  } else if(s === 'commandes') {
+    title = 'Commandes';
+    arrowLeftHome = true;
+    gear = true;
+  } else if(s === 'detail') {
+    title = 'Détail produit';
+    back = true;
+    homeRight = true;
+  } else if(s === 'parametres') {
+    title = 'Paramètres';
+    back = true;
+  } else if(s === 'login') {
+    title = '';
+  }
+
+  let body = '';
+  switch(s){
+    case 'login': body = screenLogin(); break;
+    case 'accueil': body = screenAccueil(); break;
+    case 'stock': body = screenStock(); break;
+    case 'mouvements': body = screenMouvements(); break;
+    case 'recap': body = screenRecap(); break;
+    case 'commandes': body = screenCommandes(); break;
+    case 'detail': body = screenDetail(); break;
+    case 'parametres': body = screenSettings(); break;
+  }
+
+  const headerHtml = s === 'login' ? '' : header(title, { back, arrowLeftHome, gear, homeRight });
+  f.innerHTML = statusBar() + headerHtml + body + menuSheetModal();
+  highlightNav();
+}
+function highlightNav(){
+  document.querySelectorAll('.nav-item').forEach(b=>{
+    b.classList.toggle('active', b.dataset.id === state.screen);
+  });
+}
+
+/* ---------- événements ---------- */
+const TOAST_TEXT = {
+  toast:'⚡ Modale simulée — à l’écran réel cette action ouvre un formulaire (montant · catégorie · quantité…)',
+  login:'Connexion démo admin / admin123 ✓ → Tableau de bord'
+};
+
+function showToast(msg){
+  let t = document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast'; t.className='toast'; document.getElementById('frame').appendChild(t); }
+  t.textContent = msg;
+  t.style.display='block';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>{ t.style.display='none'; }, 2600);
+}
+
+document.addEventListener('click', (e)=>{
+  const actEl = e.target.closest('[data-act]');
+  if(!actEl) return;
+  const act = actEl.dataset.act;
+
+  if(act==='tab'){
+    state.screen = actEl.dataset.tab;
+    state.tab = actEl.dataset.tab;
+    state.menuOpen = false;
+    render();
+  }
+  else if(act==='open-menu'){
+    state.menuOpen = true;
+    render();
+  }
+  else if(act==='close-menu'){
+    state.menuOpen = false;
+    render();
+  }
+  else if(act==='nav-menu'){
+    state.screen = actEl.dataset.route;
+    state.menuOpen = false;
+    render();
+  }
+  else if(act==='home'){
+    state.screen = 'accueil';
+    state.tab = 'accueil';
+    state.menuOpen = false;
+    render();
+  }
+  else if(act==='detail'){
+    state.product = PRODUCTS.find(p=>p.id===actEl.dataset.id)||state.product;
+    state.screen = 'detail';
+    render();
+  }
+  else if(act==='settings'){
+    state.screen = 'parametres';
+    state.menuOpen = false;
+    render();
+  }
+  else if(act==='back'){
+    if(state.screen==='detail') state.screen = 'stock';
+    else if(state.screen==='parametres') state.screen = state.tab || 'accueil';
+    else state.screen = 'accueil';
+    render();
+  }
+  else if(act==='login'){
+    state.screen = 'accueil';
+    render();
+    showToast(TOAST_TEXT.login);
+  }
+  else if(act==='toast'){
+    showToast(TOAST_TEXT.toast);
+  }
+});
+
+/* Sidebar navigation */
+document.querySelectorAll('.nav-item').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const id = btn.dataset.id;
+    if(id==='detail') state.screen = 'detail';
+    else if(id==='parametres') state.screen = 'parametres';
+    else if(id==='login') state.screen = 'login';
+    else {
+      state.screen = id;
+      if(id==='accueil' || id==='stock') state.tab = id;
+    }
+    state.menuOpen = false;
+    render();
+    if(window.scrollTo && window.innerWidth < 860) document.querySelector('.stage').scrollIntoView({behavior:'smooth'});
+  });
+});
+
+/* Dark mode toggle */
+const darkToggle = document.getElementById('dark-mode-toggle');
+if(darkToggle){
+  darkToggle.addEventListener('change', (e)=>{
+    const frame = document.getElementById('frame');
+    if(frame){
+      frame.classList.toggle('dark', e.target.checked);
+    }
+  });
+}
+
+render();
+</script>
+</body>
+</html>

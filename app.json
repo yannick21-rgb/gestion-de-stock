@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Gestion de Stock",
+    "slug": "gestion-de-stock",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#F8FAF3"
+      },
+      "package": "com.yannick21.gestiondestock"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2E7D32"
+        }
+      ],
+      "expo-font",
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "color": "#2E7D32",
+          "sounds": [],
+          "androidMode": "default",
+          "androidCollapsedTitle": "Gestion de Stock",
+          "iosDisplayInForeground": true
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "be1ac95c-1d7d-491e-a590-1b1c96285f12"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">GestionStock — concept A, le G-étagère</title>
+  <g id="symbol">
+    <path fill="#258345" d="M 179.4 51.7 A 92 92 0 1 0 217.8 148 A 92 92 0 0 0 217.8 108 H 134 V 148 H 176 A 52 52 0 1 1 157.1 84.9 Z"/>
+    <rect x="176" y="76" width="32" height="32" rx="6" fill="#C9A227"/>
+  </g>
+</svg>
