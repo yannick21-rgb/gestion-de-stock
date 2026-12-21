@@ -4,7 +4,7 @@ import { spacing, radius } from '../theme/spacing';
 import { useTheme } from '../theme/ThemeContext';
 import useThemedStyles from '../hooks/useThemedStyles';
 
-export const Input = ({ label, value, onChangeText, placeholder, error, secureTextEntry = false, keyboardType = 'default', multiline = false }) => {
+export const Input = ({ label, value, onChangeText, placeholder, error, secureTextEntry = false, keyboardType = 'default', multiline = false, autoCapitalize = 'sentences', autoCorrect = true }) => {
   const [focused, setFocused] = useState(false);
   const { colors } = useTheme();
   const styles = useThemedStyles((theme) => ({
@@ -35,6 +35,8 @@ export const Input = ({ label, value, onChangeText, placeholder, error, secureTe
           secureTextEntry={secureTextEntry}
           keyboardType={keyboardType}
           multiline={multiline}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
         />

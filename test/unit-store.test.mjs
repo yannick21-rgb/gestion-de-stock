@@ -100,7 +100,7 @@ describe('store.js (AsyncStorage mocké)', () => {
 
   // Charge le module avant chaque test
   const load = async () => {
-    storeMod = await import('../src/services/store.js');
+    storeMod = await import('../src/services/store-local.js');
     // Reset du store
     await storeMod.resetData();
     // Recharger les données d'exemple
@@ -196,6 +196,6 @@ describe('store.js (AsyncStorage mocké)', () => {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const loadStoreModule = async () => {
-  const mod = await import('../src/services/store.js');
+  const mod = await import('../src/services/store-local.js');
   return mod;
 };

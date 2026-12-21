@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Pressable } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { spacing, radius } from '../theme/spacing';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
-import { login, setupAdminAccount } from '../services/auth';
 import { useTheme } from '../theme/ThemeContext';
 import useThemedStyles from '../hooks/useThemedStyles';
 
@@ -16,20 +15,6 @@ export const LoginScreen = ({ onLogin }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        if (mounted) await setupAdminAccount();
-      } catch {
-        if (mounted) setError("Échec d'initialisation, réessayez");
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
   const handleLogin = async () => {
     if (!username.trim() || !password.trim()) {
       setError('Veuillez remplir tous les champs');
@@ -37,12 +22,10 @@ export const LoginScreen = ({ onLogin }) => {
     }
     setLoading(true);
     setError('');
-    const result = await login(username.trim(), password);
+    const result = await onLogin(username.trim(), password);
     setLoading(false);
-    if (result.success) {
-      onLogin();
-    } else {
-      setError(result.message);
+    if (!result?.success) {
+      setError(result?.message || 'Connexion impossible');
     }
   };
 
@@ -57,26 +40,20 @@ export const LoginScreen = ({ onLogin }) => {
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Ouvrir le registre</Text>
-          <Text style={styles.cardSubtitle}>Identifiez-vous pour voir le stock</Text>
+          <Text style={styles.cardSubtitle}>Connectez-vous pour accéder au stock partagé de la boutique</Text>
 
-          <Input label="Identifiant" value={username} onChangeText={setUsername} placeholder="ex: admin" error={error && !username.trim() ? error : ''} />
+          <Input label="Identifiant ou e-mail" value={username} onChangeText={setUsername} placeholder="ex: gerant" autoCapitalize="none" autoCorrect={false} error={error && !username.trim() ? error : ''} />
           <Input label="Mot de passe" value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry error={error} />
           <View style={{ marginTop: spacing.sm }}>
             <Button title="Voir mon stock" onPress={handleLogin} loading={loading} size="lg" />
           </View>
 
-          <Pressable
-            onPress={() => { setUsername('admin'); setPassword('admin123'); setError(''); }}
-            style={styles.hintBox}
-            accessibilityRole="button"
-            accessibilityLabel="Remplir les identifiants de démonstration"
-          >
+          <View style={styles.hintBox}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.hintLabel}>Compte démo, toucher pour remplir</Text>
-              <Text style={styles.hintValue}>admin / admin123</Text>
+              <Text style={styles.hintLabel}>Base partagée sécurisée</Text>
+              <Text style={styles.hintValue}>Compte créé par le gérant</Text>
             </View>
-            <Text style={styles.hintAction}>Remplir</Text>
-          </Pressable>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

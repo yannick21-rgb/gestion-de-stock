@@ -24,23 +24,23 @@ export const DataSyncScreen = () => {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const handleReset = () => {
-    Alert.alert('Réinitialiser les données', 'Tous les produits et mouvements seront définitivement supprimés. Continuer ?', [
+    Alert.alert('Réinitialiser les données', 'Tous les produits, mouvements et commandes de la base partagée seront définitivement supprimés pour toute l’équipe. Continuer ?', [
       { text: 'Annuler', style: 'cancel' },
-      { text: 'Réinitialiser', style: 'destructive', onPress: async () => { await resetData(); await load(); Alert.alert('Terminé', 'Les données ont été réinitialisées.'); } },
+      { text: 'Réinitialiser', style: 'destructive', onPress: async () => { try { await resetData(); await load(); Alert.alert('Terminé', 'Les données ont été réinitialisées.'); } catch (error) { Alert.alert('Suppression impossible', error?.message || 'Réessayez.'); } } },
     ]);
   };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Stockage local</Text>
+        <Text style={styles.cardTitle}>Base partagée (Supabase)</Text>
         <Text style={styles.stat}>{counts.products} produits, {counts.movements} mouvements, {counts.orders} commandes</Text>
         <Text style={styles.cardSub}>Dernier export : {settings.lastBackup ? formatDate(settings.lastBackup) : 'jamais'}</Text>
-        <Text style={styles.cardSub}>Mode hors-ligne — aucune synchronisation cloud en V1.</Text>
+        <Text style={styles.cardSub}>Les produits, mouvements et commandes sont synchronisés avec la base en ligne de la boutique (connexion requise).</Text>
       </View>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Zone dangereuse</Text>
-        <Text style={styles.cardSub}>Supprime tous les produits et mouvements enregistrés</Text>
+        <Text style={styles.cardSub}>Supprime tous les produits, mouvements et commandes de la base partagée pour toute l'équipe</Text>
         <Button title="Réinitialiser les données" variant="outline" onPress={handleReset} />
       </View>
     </ScrollView>
