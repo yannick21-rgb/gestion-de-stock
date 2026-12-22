@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { SettingsProvider } from './src/context/SettingsContext';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { initNotifications, scheduleRecapQuotidien } from './src/services/notify';
+import { registerServiceWorker } from './src/services/pwa';
 
 export const AppShell = () => {
   const { isLoggedIn, ready, signIn, signOut } = useAuth();
@@ -12,6 +13,7 @@ export const AppShell = () => {
 
   useEffect(() => {
     initNotifications().then(() => scheduleRecapQuotidien());
+    registerServiceWorker();
   }, []);
 
   if (!ready) return null;

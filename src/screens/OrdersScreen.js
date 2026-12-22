@@ -7,6 +7,7 @@ import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
 import { getAllOrders, addOrder, updateOrderStatus, deleteOrder } from '../services/store';
 import { useSettings } from '../context/SettingsContext';
+import { useAuth } from '../context/AuthContext';
 import { Icon } from '../components/Icon';
 import { useTheme } from '../theme/ThemeContext';
 import useThemedStyles from '../hooks/useThemedStyles';
@@ -16,6 +17,7 @@ export const OrdersScreen = () => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { formatCurrency, formatDate, settings } = useSettings();
+  const { isGerant } = useAuth();
   const [orders, setOrders] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [orderType, setOrderType] = useState('achat');
@@ -126,9 +128,11 @@ export const OrdersScreen = () => {
             <Text style={styles.btnDoneText}>{busyOrderId === item.id ? '…' : 'Terminé'}</Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity style={styles.btnDel} disabled={busyOrderId === item.id} onPress={() => confirmRemoveOrder(item.id)}>
-          <Text style={styles.btnDelText}>{busyOrderId === item.id ? '…' : 'Supprimer'}</Text>
-        </TouchableOpacity>
+        {isGerant ? (
+          <TouchableOpacity style={styles.btnDel} disabled={busyOrderId === item.id} onPress={() => confirmRemoveOrder(item.id)}>
+            <Text style={styles.btnDelText}>{busyOrderId === item.id ? '…' : 'Supprimer'}</Text>
+          </TouchableOpacity>
+        ) : null}
         {item.statut === 'termine' && <Text style={styles.done}>✓ terminé</Text>}
       </View>
     </View>

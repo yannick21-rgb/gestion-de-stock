@@ -38,6 +38,16 @@
         }
       ]
     ],
+    "web": {
+      "output": "single",
+      "favicon": "./assets/icon.png",
+      "name": "Gestion de Stock",
+      "shortName": "Stock",
+      "lang": "fr",
+      "themeColor": "#2E7D32",
+      "backgroundColor": "#F8FAF3",
+      "description": "Gestion de stock, mouvements, commandes et bilan."
+    },
     "extra": {
       "eas": {
         "projectId": "be1ac95c-1d7d-491e-a590-1b1c96285f12"

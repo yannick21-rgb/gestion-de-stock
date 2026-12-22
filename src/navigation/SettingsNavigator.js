@@ -6,6 +6,7 @@ import { AlertSettingsScreen } from '../screens/settings/AlertSettingsScreen';
 import { DataSyncScreen } from '../screens/settings/DataSyncScreen';
 import { ScanDeviceScreen } from '../screens/settings/ScanDeviceScreen';
 import { AccountSecurityScreen } from '../screens/settings/AccountSecurityScreen';
+import { TeamUsersScreen } from '../screens/settings/TeamUsersScreen';
 import { DisplayLanguageScreen } from '../screens/settings/DisplayLanguageScreen';
 import { NotificationsScreen } from '../screens/settings/NotificationsScreen';
 import { StockInventoryScreen } from '../screens/settings/StockInventoryScreen';
@@ -40,6 +41,7 @@ export const SettingsNavigator = ({ onLogout = () => {} }) => {
     <Stack.Screen name="AccountSecurity" options={opts('Compte & sécurité')}>
       {() => <AccountSecurityScreen onLogout={onLogout} />}
     </Stack.Screen>
+    <Stack.Screen name="TeamUsers" component={TeamUsersScreen} options={opts('Équipe & rôles')} />
     <Stack.Screen name="DisplayLanguage" component={DisplayLanguageScreen} options={opts('Langue & affichage')} />
     <Stack.Screen name="Notifications" component={NotificationsScreen} options={opts('Notifications')} />
     <Stack.Screen name="StockInventory" component={StockInventoryScreen} options={opts('Stock & inventaire')} />

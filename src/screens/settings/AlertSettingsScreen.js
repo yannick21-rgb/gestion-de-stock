@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { ScrollView, View, Text, StyleSheet, Pressable, Switch } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, Pressable, Switch, Alert } from 'react-native';
 import { spacing, radius } from '../../theme/spacing';
 import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { useSettings } from '../../context/SettingsContext';
+import { useAuth } from '../../context/AuthContext';
 import { SettingsGroup } from '../../components/SettingsRow';
 import { getStockForAllProducts, updateProductStockMin } from '../../services/store';
 import { useTheme } from '../../theme/ThemeContext';
@@ -15,6 +16,7 @@ export const AlertSettingsScreen = () => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { settings, update, ready } = useSettings();
+  const { isGerant } = useAuth();
   const [alertesActive, setAlertesActive] = useState(true);
   const [products, setProducts] = useState([]);
   const [modified, setModified] = useState({});
@@ -32,8 +34,14 @@ export const AlertSettingsScreen = () => {
   };
 
   const toggleAlertes = async (val) => {
+    if (!isGerant) return;
     setAlertesActive(val);
-    await update({ alertesActive: val });
+    try {
+      await update({ alertesActive: val });
+    } catch (error) {
+      setAlertesActive(!val);
+      Alert.alert('Modification impossible', error?.message || 'Réessayez.');
+    }
   };
 
   const onEditMin = (id, val) => {
@@ -53,18 +61,22 @@ export const AlertSettingsScreen = () => {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.note}>Configurez les alertes de stock bas pour chaque produit</Text>
-      <SettingsGroup label="Activation">
-        <View style={styles.toggleRow}>
-          <View style={styles.toggleLeft}>
-            <Icon name="notification" style="linear" size={20} color={colors.primary} />
-            <View>
-              <Text style={styles.toggleLabel}>Alertes actives</Text>
-              <Text style={styles.toggleSub}>Notifications quand le stock atteint le seuil</Text>
+      {isGerant ? (
+        <SettingsGroup label="Activation">
+          <View style={styles.toggleRow}>
+            <View style={styles.toggleLeft}>
+              <Icon name="notification" style="linear" size={20} color={colors.primary} />
+              <View>
+                <Text style={styles.toggleLabel}>Alertes actives</Text>
+                <Text style={styles.toggleSub}>Notifications quand le stock atteint le seuil</Text>
+              </View>
             </View>
+            <Switch value={alertesActive} onValueChange={toggleAlertes} trackColor={{ false: colors.border, true: colors.primarySoft }} thumbColor={alertesActive ? colors.primary : colors.textMuted} />
           </View>
-          <Switch value={alertesActive} onValueChange={toggleAlertes} trackColor={{ false: colors.border, true: colors.primarySoft }} thumbColor={alertesActive ? colors.primary : colors.textMuted} />
-        </View>
-      </SettingsGroup>
+        </SettingsGroup>
+      ) : (
+        <Text style={styles.note}>L’activation globale des alertes est gérée par le gérant.</Text>
+      )}
 
       <SettingsGroup label={`Seuils par produit (${products.length})`}>
         {products.map((p) => {

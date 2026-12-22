@@ -11,6 +11,7 @@ import { Button } from '../components/Button';
 import { getStockForAllProducts, addProduct, updateProduct, deleteProduct } from '../services/store';
 import { validateProduct } from '../utils/helpers';
 import { useSettings } from '../context/SettingsContext';
+import { useAuth } from '../context/AuthContext';
 import { PC_BRANDS, PC_BRAND_NAMES, brandMatches } from '../constants/brands';
 import { useTheme } from '../theme/ThemeContext';
 import useThemedStyles from '../hooks/useThemedStyles';
@@ -27,6 +28,7 @@ export const ProductsScreen = ({ navigation }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { settings } = useSettings();
+  const { isGerant } = useAuth();
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
@@ -237,7 +239,7 @@ export const ProductsScreen = ({ navigation }) => {
               activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel={`Gérer ${item.nom || 'ce produit'}`}
-              accessibilityHint="Modifier ou supprimer ce produit"
+              accessibilityHint={isGerant ? 'Modifier ou supprimer ce produit' : 'Modifier ce produit'}
             >
               <Icon name="dots-h" style="linear" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
@@ -312,12 +314,14 @@ export const ProductsScreen = ({ navigation }) => {
                 icon={<Icon name="edit" size={18} color={colors.text} />}
                 onPress={() => { const product = productOptions; setProductOptions(null); openEditModal(product); }}
               />
-              <Button
-                title="Supprimer le produit"
-                variant="danger"
-                icon={<Icon name="trash" size={18} color={colors.danger} />}
-                onPress={() => { setPendingDeleteProduct(productOptions); setDeleteError(''); setProductOptions(null); }}
-              />
+              {isGerant ? (
+                <Button
+                  title="Supprimer le produit"
+                  variant="danger"
+                  icon={<Icon name="trash" size={18} color={colors.danger} />}
+                  onPress={() => { setPendingDeleteProduct(productOptions); setDeleteError(''); setProductOptions(null); }}
+                />
+              ) : null}
               <Button title="Annuler" variant="ghost" onPress={() => setProductOptions(null)} />
             </View>
           </View>

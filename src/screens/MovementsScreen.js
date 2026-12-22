@@ -8,6 +8,7 @@ import { Input } from '../components/Input';
 import { Button } from '../components/Button';
 import { getAllMovements, getStockForAllProducts, addMovement, deleteMovement } from '../services/store';
 import { useSettings } from '../context/SettingsContext';
+import { useAuth } from '../context/AuthContext';
 import { playScanFeedback } from '../services/feedback';
 import { Icon } from '../components/Icon';
 import { useTheme } from '../theme/ThemeContext';
@@ -25,6 +26,7 @@ export const MovementsScreen = () => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { formatDate, settings } = useSettings();
+  const { isGerant } = useAuth();
   const [movements, setMovements] = useState([]);
   const [products, setProducts] = useState([]);
   const [filter, setFilter] = useState('tous');
@@ -101,15 +103,27 @@ export const MovementsScreen = () => {
   };
 
   const confirmDelete = (id) => {
+    const run = async () => {
+      await deleteMovement(id);
+      loadData();
+    };
+    if (Platform.OS === 'web' && typeof globalThis.confirm === 'function') {
+      if (globalThis.confirm("Supprimer ce mouvement ?\n\nL'historique sera mis à jour définitivement.")) run();
+      return;
+    }
     Alert.alert('Supprimer ce mouvement ?', "L'historique sera mis à jour définitivement.", [
       { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: async () => { await deleteMovement(id); loadData(); } },
+      { text: 'Supprimer', style: 'destructive', onPress: run },
     ]);
   };
 
   const renderItem = useCallback(({ item }) => (
-    <MovementItem movement={item} productName={getProductName(item.produitId)} onDelete={() => confirmDelete(item.id)} />
-  ), [getProductName]);
+    <MovementItem
+      movement={item}
+      productName={getProductName(item.produitId)}
+      onDelete={isGerant ? () => confirmDelete(item.id) : undefined}
+    />
+  ), [getProductName, isGerant, loadData]);
 
   return (
     <View style={styles.container}>

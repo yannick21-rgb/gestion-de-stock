@@ -5,6 +5,7 @@ import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { useSettings } from '../../context/SettingsContext';
+import { useAuth } from '../../context/AuthContext';
 import { SettingsGroup } from '../../components/SettingsRow';
 import { useTheme } from '../../theme/ThemeContext';
 import useThemedStyles from '../../hooks/useThemedStyles';
@@ -14,6 +15,7 @@ export const StockInventoryScreen = () => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { settings, update, ready } = useSettings();
+  const { isGerant } = useAuth();
   const [stockMin, setStockMin] = useState('');
   const [newCat, setNewCat] = useState('');
   const [unite, setUnite] = useState('');
@@ -26,29 +28,61 @@ export const StockInventoryScreen = () => {
   }, [ready]);
 
   const saveSeuil = async () => {
+    if (!isGerant) return;
     const n = Number(stockMin);
     if (Number.isNaN(n) || n < 0) { Alert.alert('Seuil invalide', 'Veuillez saisir un nombre positif'); return; }
-    await update({ stockMinDefaut: n });
+    try {
+      await update({ stockMinDefaut: n });
+    } catch (error) {
+      Alert.alert('Enregistrement impossible', error?.message || 'Réessayez.');
+      return;
+    }
     Alert.alert('Enregistré', `Seuil par défaut : ${n} — appliqué aux nouveaux produits`);
   };
 
   const saveUnite = async () => {
-    if (!unite.trim()) return;
-    await update({ uniteDefaut: unite.trim() });
+    if (!isGerant || !unite.trim()) return;
+    try {
+      await update({ uniteDefaut: unite.trim() });
+    } catch (error) {
+      Alert.alert('Enregistrement impossible', error?.message || 'Réessayez.');
+    }
   };
 
   const addCategory = async () => {
-    if (!newCat.trim()) return;
+    if (!isGerant || !newCat.trim()) return;
     const cats = [...(settings.categories || []), newCat.trim()].filter((v, i, a) => a.indexOf(v) === i);
-    await update({ categories: cats });
-    setNewCat('');
+    try {
+      await update({ categories: cats });
+      setNewCat('');
+    } catch (error) {
+      Alert.alert('Enregistrement impossible', error?.message || 'Réessayez.');
+    }
   };
 
   const removeCategory = async (cat) => {
-    await update({ categories: (settings.categories || []).filter((c) => c !== cat) });
+    if (!isGerant) return;
+    try {
+      await update({ categories: (settings.categories || []).filter((c) => c !== cat) });
+    } catch (error) {
+      Alert.alert('Enregistrement impossible', error?.message || 'Réessayez.');
+    }
   };
 
   if (!ready) return null;
+
+  if (!isGerant) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.restrictedCard}>
+          <Text style={styles.restrictedTitle}>Réservé au gérant</Text>
+          <Text style={styles.restrictedText}>
+            Les réglages de stock par défaut, les catégories et les unités sont gérés par le gérant.
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -91,4 +125,7 @@ const createStyles = (theme) => ({
   catRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.borderLight, marginBottom: spacing.sm },
   catText: { fontSize: 15, fontWeight: '700', color: theme.text },
   deleteBtn: { padding: 6 },
+  restrictedCard: { margin: spacing.md, backgroundColor: theme.surface, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: theme.cardBorder },
+  restrictedTitle: { fontSize: 15, fontWeight: '800', color: theme.text },
+  restrictedText: { fontSize: 13, color: theme.textMuted, marginTop: 6, lineHeight: 18 },
 });

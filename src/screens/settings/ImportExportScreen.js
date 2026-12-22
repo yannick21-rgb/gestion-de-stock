@@ -4,6 +4,7 @@ import { spacing, radius } from '../../theme/spacing';
 import { Button } from '../../components/Button';
 import { exportProductsCsv, exportMovementsCsv, importProductsCsv, csvNeedsInstall } from '../../services/csv';
 import { useSettings } from '../../context/SettingsContext';
+import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../theme/ThemeContext';
 import useThemedStyles from '../../hooks/useThemedStyles';
 
@@ -12,6 +13,7 @@ export const ImportExportScreen = () => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { refresh } = useSettings();
+  const { isGerant } = useAuth();
   const [msg, setMsg] = useState(null);
   const [loading, setLoading] = useState(null);
 
@@ -44,11 +46,18 @@ export const ImportExportScreen = () => {
         <View style={styles.gap} />
         <Button title="Exporter mouvements.csv" variant="outline" loading={loading === 'exp-m'} onPress={() => run('exp-m', exportMovementsCsv)} />
       </View>
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Import CSV</Text>
-        <Text style={styles.cardSub}>Colonnes : nom;marque;caracteristiques;reference;prixAchat;prixVente;stockMin;categorie</Text>
-        <Button title="Importer produits.csv" variant="ghost" loading={loading === 'imp'} onPress={() => run('imp', importProductsCsv)} />
-      </View>
+      {isGerant ? (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Import CSV</Text>
+          <Text style={styles.cardSub}>Colonnes : nom;marque;caracteristiques;reference;prixAchat;prixVente;stockMin;categorie</Text>
+          <Button title="Importer produits.csv" variant="ghost" loading={loading === 'imp'} onPress={() => run('imp', importProductsCsv)} />
+        </View>
+      ) : (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Import CSV</Text>
+          <Text style={styles.cardSub}>L’import de produits est réservé au gérant.</Text>
+        </View>
+      )}
       {msg ? <Text style={styles.msg}>{msg}</Text> : null}
       {csvNeedsInstall() ? <Text style={styles.warn}>Modules manquants : npx expo install expo-file-system expo-sharing expo-document-picker</Text> : null}
     </ScrollView>

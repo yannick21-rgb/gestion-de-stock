@@ -86,10 +86,23 @@ const pushRemoteSettings = async (settings) => {
   }
   const { data, error } = await supabase
     .from('app_settings')
-    .upsert({ id: SETTINGS_ROW_ID, data: settings }, { onConflict: 'id' })
+    .update({ data: settings })
+    .eq('id', SETTINGS_ROW_ID)
     .select('data')
-    .single();
-  if (error) throw error;
+    .maybeSingle();
+  if (error) {
+    if (String(error.code) === '42501' || /réservée au gérant|row-level security/i.test(String(error.message || ''))) {
+      const denied = new Error('Action réservée au gérant pour les réglages partagés.');
+      denied.code = 'FORBIDDEN';
+      throw denied;
+    }
+    throw error;
+  }
+  if (!data) {
+    const missing = new Error('Paramètres partagés introuvables. Contactez le gérant.');
+    missing.code = 'NOT_FOUND';
+    throw missing;
+  }
   return mergeDefaults(data?.data ?? settings);
 };
 

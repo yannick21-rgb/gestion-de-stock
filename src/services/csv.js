@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { getDocumentAsync } from 'expo-document-picker';
@@ -31,18 +32,40 @@ export const buildMovementsCsv = async () => {
   return [header, ...lines].join('\n');
 };
 
+const markBackupDone = async () => {
+  try {
+    await updateSettings({ lastBackup: new Date().toISOString() });
+  } catch {
+    // L'export reste valable même si la date de sauvegarde n'a pas pu être enregistrée.
+  }
+};
+
 const writeAndShare = async (filename, content) => {
   try {
+    if (Platform.OS === 'web' && typeof document !== 'undefined' && typeof Blob !== 'undefined') {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await markBackupDone();
+      return { success: true, uri: filename };
+    }
     const baseDir = FileSystem.documentDirectory || FileSystem.cacheDirectory;
     if (!baseDir) {
-      return { success: false, message: 'Stockage fichier indisponible sur cette plateforme (web)' };
+      return { success: false, message: 'Stockage fichier indisponible sur cette plateforme' };
     }
     const uri = `${baseDir}${filename}`;
     await FileSystem.writeAsStringAsync(uri, content, { encoding: 'utf8' });
     if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(uri, { mimeType: 'text/csv', dialogTitle: filename });
     }
-    await updateSettings({ lastBackup: new Date().toISOString() });
+    await markBackupDone();
     return { success: true, uri };
   } catch (e) {
     return { success: false, message: e.message || "Échec de l'export" };
@@ -68,8 +91,13 @@ const parseCsv = (text) => {
 export const importProductsCsv = async () => {
   const res = await getDocumentAsync({ type: 'text/*', copyToCacheDirectory: true });
   if (res.canceled) return { success: false, message: 'Import annulé' };
-  const uri = res.assets[0].uri;
-  const text = await FileSystem.readAsStringAsync(uri, { encoding: 'utf8' });
+  const asset = res.assets[0];
+  let text;
+  if (Platform.OS === 'web' && asset?.file && typeof asset.file.text === 'function') {
+    text = await asset.file.text();
+  } else {
+    text = await FileSystem.readAsStringAsync(asset.uri, { encoding: 'utf8' });
+  }
   const rows = parseCsv(text);
   const seuilDefaut = await getStockMinDefaut();
   let count = 0;

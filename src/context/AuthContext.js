@@ -9,15 +9,18 @@ const AuthContext = createContext({
   user: null,
   profile: null,
   role: null,
+  isGerant: false,
   username: '',
   signIn: async () => ({ success: false }),
   signOut: async () => {},
+  refreshProfile: () => {},
 });
 
 export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [ready, setReady] = useState(false);
+  const [profileVersion, setProfileVersion] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -63,7 +66,9 @@ export const AuthProvider = ({ children }) => {
       setProfile(error ? null : data || null);
     })();
     return () => { active = false; };
-  }, [userId]);
+  }, [userId, profileVersion]);
+
+  const refreshProfile = useCallback(() => setProfileVersion((v) => v + 1), []);
 
   const signIn = useCallback(async (identifier, password) => {
     const result = await login(identifier, password);
@@ -87,11 +92,13 @@ export const AuthProvider = ({ children }) => {
       user: session?.user ?? null,
       profile,
       role: profile?.role ?? null,
+      isGerant: profile?.role === 'gerant',
       username: profile?.username ?? session?.user?.user_metadata?.username ?? session?.user?.email?.split('@')[0] ?? '',
       signIn,
       signOut,
+      refreshProfile,
     }),
-    [session, ready, profile, signIn, signOut]
+    [session, ready, profile, signIn, signOut, refreshProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

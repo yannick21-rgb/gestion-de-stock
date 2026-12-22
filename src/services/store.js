@@ -537,8 +537,11 @@ export const updateOrderStatus = async (id, statut) => {
 };
 
 export const deleteOrder = async (id) => {
-  const { error } = await supabase.from('orders').delete().eq('id', id);
+  const { data, error } = await supabase.from('orders').delete().eq('id', id).select('id');
   if (error) throwDb(error, 'La commande n’a pas pu être supprimée.');
+  if (!data || data.length === 0) {
+    throw new Error('Suppression non autorisée ou commande introuvable.');
+  }
   return { success: true };
 };
 

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { ScrollView, View, Text, StyleSheet, Alert } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, Alert, Platform } from 'react-native';
 import { spacing, radius } from '../../theme/spacing';
 import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
 import { changePassword, changeUsername, getAdminUsername } from '../../services/auth';
+import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../theme/ThemeContext';
 import useThemedStyles from '../../hooks/useThemedStyles';
 
@@ -11,6 +12,7 @@ import useThemedStyles from '../../hooks/useThemedStyles';
 export const AccountSecurityScreen = ({ onLogout = () => {} }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const { refreshProfile } = useAuth();
   const [username, setUsername] = useState('');
   const [newUsername, setNewUsername] = useState('');
   const [usernamePassword, setUsernamePassword] = useState('');
@@ -32,6 +34,7 @@ export const AccountSecurityScreen = ({ onLogout = () => {} }) => {
       setUsername(newUsername.trim());
       setNewUsername('');
       setUsernamePassword('');
+      refreshProfile();
     } else {
       setUsernameMsg({ type: 'error', text: result.message });
     }
@@ -53,6 +56,10 @@ export const AccountSecurityScreen = ({ onLogout = () => {} }) => {
   };
 
   const handleLogout = () => {
+    if (Platform.OS === 'web' && typeof globalThis.confirm === 'function') {
+      if (globalThis.confirm('Déconnexion\n\nVoulez-vous vraiment vous déconnecter ?')) onLogout();
+      return;
+    }
     Alert.alert('Déconnexion', 'Voulez-vous vraiment vous déconnecter ?', [
       { text: 'Annuler', style: 'cancel' },
       { text: 'Se déconnecter', style: 'destructive', onPress: onLogout },
